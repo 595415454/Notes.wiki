@@ -2,39 +2,57 @@
 Use it if you really need to export to a .xls file. You will be able to add formating as bold font, font size, define column size, etc.
 
 First of all, install the **xlwt** module. The easiest way is to use pip.
+`pip install xlwt`
+
 **View.py**
 
-`import xlwt`
+```python
 
-`from django.http import HttpResponse`
-`from django.contrib.auth.models import User`
+import xlwt
 
-`def export_users_xls(request):`
-    `response = HttpResponse(content_type='application/ms-excel')`
-    `response['Content-Disposition'] = 'attachment; filename="users.xls"'`
+from django.http import HttpResponse
+from django.contrib.auth.models import User
 
-    `wb = xlwt.Workbook(encoding='utf-8')`
-    `ws = wb.add_sheet('Users')`
+def export_users_xls(request):
+    response = HttpResponse(content_type='application/ms-excel')
+    response['Content-Disposition'] = 'attachment; filename="users.xls"'
 
-    `# Sheet header, first row`
-    `row_num = 0`
+    wb = xlwt.Workbook(encoding='utf-8')
+    ws = wb.add_sheet('Users')
 
-    `font_style = xlwt.XFStyle()`
-    `font_style.font.bold = True`
+    # Sheet header, first row
+    row_num = 0
 
-    `columns = ['Username', 'First name', 'Last name', 'Email address', ]`
+    font_style = xlwt.XFStyle()
+    font_style.font.bold = True
 
-    `for col_num in range(len(columns)):`
-        `ws.write(row_num, col_num, columns[col_num], font_style)`
+    columns = ['Username', 'First name', 'Last name', 'Email address', ]
 
-    `# Sheet body, remaining rows`
-    `font_style = xlwt.XFStyle()`
+    for col_num in range(len(columns)):
+        ws.write(row_num, col_num, columns[col_num], font_style)
 
-    `rows = User.objects.all().values_list('username', 'first_name', 'last_name', 'email')`
-    `for row in rows:`
-        `row_num += 1`
-        `for col_num in range(len(row)):`
-            `ws.write(row_num, col_num, row[col_num], font_style)`
+    # Sheet body, remaining rows
+    font_style = xlwt.XFStyle()
 
-    `wb.save(response)`
-    `return response`
+    rows = User.objects.all().values_list('username', 'first_name', 'last_name', 'email')
+    for row in rows:
+        row_num += 1
+        for col_num in range(len(row)):
+            ws.write(row_num, col_num, row[col_num], font_style)
+
+    wb.save(response)
+    return response
+```
+**urls.py**
+```python
+import views
+
+urlpatterns = [
+    ...
+    url(r'^export/xls/$', views.export_users_xls, name='export_users_xls'),
+]
+```
+**template.html**
+```html
+<a href="{% url 'export_users_xls' %}">Export all users</a>
+```
